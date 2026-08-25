@@ -15,7 +15,10 @@
     "dev": "nodemon dist/__dev__/index.js",
     "tsc": "tsc -b src/",
     "tscw": "tsc --b --watch src/",
-    "prepare": "npm version patch && npm run tsc"
+    "release:patch": "npm version patch  --message \"release: %s\" && npm publish",
+    "release:minor": "npm version minor  --message \"release: %s\" && npm publish",
+    "release:major": "npm version major  --message \"release: %s\" && npm publish",
+    "release:beta": "npm version prerelease --preid=beta --message \"release: %s\" && npm publish --tag beta"
   },
   "license": "ISC",
   "author": "lesha2r",

@@ -16,6 +16,7 @@ interface RequestConfig {
   params?: Record<string, string | number | boolean>;
   cache?: boolean | number;
   timeout?: number; // Request timeout in milliseconds
+  dedupe?: boolean;
 }
 
 interface CacheEntry {
@@ -39,6 +40,7 @@ interface Request {
   params: Record<string, string | number | boolean>;
   cache?: boolean | number;
   timeout?: number;
+  dedupe: boolean;
   abortController: AbortController;
 }
 
@@ -94,6 +96,7 @@ class FluidFetch {
       params: { ...(config.params || {}) },
       cache: config.cache,
       timeout: config.timeout,
+      dedupe: config.dedupe ?? false,
       abortController: new AbortController()
     };
 
@@ -254,15 +257,14 @@ class FluidFetchRequest<T = any> implements PromiseLike<Response> {
       }
     }
 
-    // Cancel duplicate requests
-    // We need to access the private pendingRequests using a method that needs to be added to FluidFetch
-    const pendingController = this.fluidFetch.getPendingRequest(cacheKey);
-    if (pendingController) {
-      pendingController.abort('Cancelled duplicate request');
-    }
+    if (request.dedupe) {
+      const pendingController = this.fluidFetch.getPendingRequest(cacheKey);
+      if (pendingController) {
+        pendingController.abort('Cancelled duplicate request');
+      }
 
-    // Register this request as pending
-    this.fluidFetch.registerPendingRequest(cacheKey, request.abortController);
+      this.fluidFetch.registerPendingRequest(cacheKey, request.abortController);
+    }
 
     // Setup timeout if specified
     let timeoutId: NodeJS.Timeout | undefined;
@@ -305,8 +307,9 @@ class FluidFetchRequest<T = any> implements PromiseLike<Response> {
         clearTimeout(timeoutId);
       }
       
-      // Remove from pending requests
-      this.fluidFetch.removePendingRequest(cacheKey);
+      if (request.dedupe) {
+        this.fluidFetch.removePendingRequest(cacheKey);
+      }
     }
   }
 }

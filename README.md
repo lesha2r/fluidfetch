@@ -91,7 +91,8 @@ api.get('https://api.example.com/users', {
     active: true
   },
   cache: true,
-  timeout: 5000
+  timeout: 5000,
+  dedupe: true
 });
 
 // Method 2: Chainable methods (preferred)
@@ -104,6 +105,16 @@ api.get('https://api.example.com/users')
   })
   .cache(true)
   .timeout(5000);
+```
+
+## Duplicate Request Cancellation
+
+Duplicate-request cancellation is disabled by default. Enable it per request to cancel an earlier in-flight request with the same method, URL, and query parameters:
+
+```typescript
+api.get('https://api.example.com/users', {
+  dedupe: true
+});
 ```
 
 ## Caching
